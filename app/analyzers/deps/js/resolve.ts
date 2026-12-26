@@ -14,9 +14,7 @@ import type { Resolution } from '../adapter.ts';
  *    `name` in their package.json;
  * 4. anything else that looks like a package name is an external package.
  *
- * Aliases defined in bundler configs (vite.config.js, webpack.config.js) are
- * code, and code is never run here, so imports through them stay unresolved
- * and are reported as such.
+ * Xeno 的固定页面前缀从框架配置 AST 中读取。其余打包逻辑不执行。
  */
 
 const posix = path.posix;
@@ -106,6 +104,7 @@ export class JsResolver {
   private readonly configFiles = new Map<string, string[]>();
   private readonly configForDirectory = new Map<string, PathConfig | null>();
   private readonly packages = new Map<string, WorkspacePackage>();
+  private readonly pageAliases = new Map<string, string>();
 
   private readonly jsonFiles: ReadonlyMap<string, string>;
 
@@ -130,9 +129,35 @@ export class JsResolver {
     }
 
     const resolver = new JsResolver(files, jsonFiles);
+    const viteConfig = 'app/vite/config/vite.base.ts';
+    if (files.has('xeno-core/index.ts') && snapshot.file(viteConfig)?.kind === 'text') {
+      resolver.indexXenoAliases((await snapshot.readLines(viteConfig)).join('\n'));
+    }
     resolver.indexConfigs();
     resolver.indexPackages();
     return resolver;
+  }
+
+  /** 只接受 XENO_PAGES 本身，或以它为根且所有后缀均为字符串字面量的 path.resolve。 */
+  private indexXenoAliases(text: string) {
+    const source = ts.createSourceFile('vite.base.ts', text, ts.ScriptTarget.Latest);
+    const visit = (node: ts.Node): void => {
+      if (ts.isPropertyAssignment(node) && (ts.isStringLiteral(node.name) || ts.isIdentifier(node.name))
+          && node.name.text.startsWith('$xeno')) {
+        const value = node.initializer;
+        if (ts.isIdentifier(value) && value.text === 'XENO_PAGES') {
+          this.pageAliases.set(node.name.text, 'app/pages');
+        } else if (ts.isCallExpression(value) && value.expression.getText(source) === 'path.resolve') {
+          const [base, ...parts] = value.arguments;
+          if (base && ts.isIdentifier(base) && base.text === 'XENO_PAGES' && parts.every(ts.isStringLiteral)) {
+            const target = posix.join('app/pages', ...parts.map(part => part.text));
+            if (target.startsWith('app/pages/')) this.pageAliases.set(node.name.text, target);
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
   }
 
   resolve(fromPath: string, rawSpecifier: string): Resolution {
@@ -170,6 +195,12 @@ export class JsResolver {
       }
     }
 
+    const [prefix, ...rest] = specifier.split('/');
+    const base = this.pageAliases.get(prefix!);
+    if (base && !rest.includes('..')) {
+      const file = this.resolveFile(posix.join(base, ...rest));
+      if (file) return { type: 'file', path: file };
+    }
     const packageName = this.packageNameOf(specifier);
     if (packageName !== undefined) {
       const workspacePackage = this.packages.get(packageName);
