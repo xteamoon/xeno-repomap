@@ -52,16 +52,29 @@ export class Jobs {
   private async recover() {
     for (const job of await this.store.list()) {
       if (finished(job.status)) continue;
-      const report = await this.store.report(job.id);
-      if (report) {
-        for (const key of ['architecture', 'flows'] as const) {
-          if (report.sections[key].status === 'pending') withhold(report, key, m => m.stopped());
+      let error = '服务中断，未保存完整报告。';
+      try {
+        const report = await this.store.report(job.id);
+        if (report) {
+          for (const key of ['architecture', 'flows'] as const) {
+            if (report.sections[key].status === 'pending') withhold(report, key, m => m.stopped());
+          }
+          updateCounts(job, report);
+          await this.store.saveReport(report);
+          job.revision++;
+          error = '服务中断，已保留最后保存的结果。';
+        } else {
+          job.revision = 0;
+          delete job.summary;
         }
-        await this.store.saveReport(report);
-        updateCounts(job, report);
-        job.revision++;
+      } catch {
+        // 一份旧文件不可读不应影响其他报告。原始文件留在目录中以便手动检查。
+        job.revision = 0;
+        delete job.summary;
+        error = '服务中断，报告已损坏或无法读取。已保留原文件，请重新分析。';
       }
-      await this.store.save({ ...job, status: 'failed', updatedAt: new Date().toISOString(), error: '服务中断，已保留最后保存的结果。' });
+      delete job.activity;
+      await this.store.save({ ...job, status: 'failed', updatedAt: new Date().toISOString(), error });
     }
   }
 

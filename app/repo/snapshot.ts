@@ -93,9 +93,9 @@ const EXCLUDED_DIRECTORIES = new Set(['node_modules', '.venv', 'venv', '__pycach
 const COPY_CONCURRENCY = 16;
 const BINARY_SNIFF_BYTES = 8000;
 
-async function isGitWorkTree(dir: string): Promise<boolean> {
+async function isGitWorkTree(dir: string, signal?: AbortSignal): Promise<boolean> {
   try {
-    return (await gitText(['-C', dir, 'rev-parse', '--is-inside-work-tree'])) === 'true';
+    return (await gitText(['-C', dir, 'rev-parse', '--is-inside-work-tree'], {signal})) === 'true';
   } catch (error) {
     if (error instanceof GitCommandError) {
       return false;
@@ -104,9 +104,9 @@ async function isGitWorkTree(dir: string): Promise<boolean> {
   }
 }
 
-async function gitTextOrNull(args: string[]): Promise<string | null> {
+async function gitTextOrNull(args: string[], signal?: AbortSignal): Promise<string | null> {
   try {
-    const text = await gitText(args);
+    const text = await gitText(args, {signal});
     return text === '' ? null : text;
   } catch (error) {
     if (error instanceof GitCommandError) {
@@ -123,10 +123,10 @@ async function gitTextOrNull(args: string[]): Promise<string | null> {
  * `git status` runs the clean filters named in the repository's own config.
  * A directory copied from somewhere else can carry a `.git/config` whose
  * filter is an arbitrary program, so when the repository defines one the
- * check is skipped instead of letting it run on this machine. Filters from
- * the user's global config (git-lfs, for instance) are the user's own choice.
+ * check is skipped instead of letting it run on this machine. System and
+ * user Git configuration are disabled in runGit.
  */
-async function workingTreeDirty(workDir: string): Promise<boolean | null> {
+async function workingTreeDirty(workDir: string, signal?: AbortSignal): Promise<boolean | null> {
   let filters: string;
   try {
     filters = await gitText([
@@ -136,7 +136,7 @@ async function workingTreeDirty(workDir: string): Promise<boolean | null> {
       '--show-scope',
       '--get-regexp',
       '^filter\\..*\\.(clean|process)$',
-    ]);
+    ], {signal});
   } catch (error) {
     if (!(error instanceof GitCommandError)) {
       throw error;
@@ -162,7 +162,8 @@ async function workingTreeDirty(workDir: string): Promise<boolean | null> {
     'status',
     '--porcelain',
     '--ignore-submodules=all',
-  ]);
+    '--', '.',
+  ], {signal});
   return status !== '';
 }
 
@@ -189,17 +190,18 @@ function splitNul(output: Buffer): string[] {
  * not ignored. For a plain directory the same listing is produced by pointing
  * git at a throwaway empty repository, so `.gitignore` files still apply.
  */
-async function listFiles(workDir: string, insideGit: boolean): Promise<string[]> {
+async function listFiles(workDir: string, insideGit: boolean, signal?: AbortSignal): Promise<string[]> {
   if (insideGit) {
     const output = await runGit(
       ['-C', workDir, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', ...excludeArgs()],
+      { signal },
     );
     return splitNul(output);
   }
 
   const gitDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repomap-gitdir-'));
   try {
-    await runGit(['init', '--bare', '-q', gitDir]);
+    await runGit(['init', '--bare', '-q', gitDir], { signal });
     const output = await runGit(
       [
         `--git-dir=${gitDir}`,
@@ -210,7 +212,7 @@ async function listFiles(workDir: string, insideGit: boolean): Promise<string[]>
         '--exclude-standard',
         ...excludeArgs(),
       ],
-      { cwd: workDir },
+      { cwd: workDir, signal },
     );
     return splitNul(output);
   } finally {
@@ -335,7 +337,7 @@ export async function createSnapshot(
   source: RepoSource,
   options: SnapshotOptions,
 ): Promise<SnapshotManifest> {
-  const { destDir, limits } = options;
+  const { destDir, limits, signal } = options;
   options.signal?.throwIfAborted();
   await fs.mkdir(path.dirname(destDir), { recursive: true });
   await fs.mkdir(destDir);
@@ -351,15 +353,15 @@ export async function createSnapshot(
 
     workDir = await fs.realpath(workDir);
     const excluded = options.excludeRoot ? await fs.realpath(options.excludeRoot) : await fs.realpath(destDir);
-    const insideGit = await isGitWorkTree(workDir);
-    const commit = insideGit ? await gitTextOrNull(['-C', workDir, 'rev-parse', 'HEAD']) : null;
+    const insideGit = await isGitWorkTree(workDir, signal);
+    const commit = insideGit ? await gitTextOrNull(['-C', workDir, 'rev-parse', 'HEAD'], signal) : null;
     const branch =
       insideGit && commit
-        ? await gitTextOrNull(['-C', workDir, 'rev-parse', '--abbrev-ref', 'HEAD'])
+        ? await gitTextOrNull(['-C', workDir, 'rev-parse', '--abbrev-ref', 'HEAD'], signal)
         : null;
-    const dirty = source.kind === 'local' && insideGit ? await workingTreeDirty(workDir) : false;
+    const dirty = source.kind === 'local' && insideGit ? await workingTreeDirty(workDir, signal) : false;
 
-    const listed = [...new Set(await listFiles(workDir, insideGit))].sort();
+    const listed = [...new Set(await listFiles(workDir, insideGit, signal))].sort();
 
     const skipped = { sensitive: 0, symlinks: 0, other: 0 };
     const candidates: { relPath: string; size: number; ino: number; dev: number }[] = [];

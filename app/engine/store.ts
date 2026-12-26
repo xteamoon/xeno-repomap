@@ -42,6 +42,11 @@ export class Store {
     try {
       const job = JSON.parse(await fs.readFile(path.join(this.folder(id), 'meta.json'), 'utf8')) as Job;
       if (job.id !== id) throw new Error('分析信息和目录不匹配');
+      if (typeof job.createdAt !== 'string' || !Number.isFinite(Date.parse(job.createdAt)) ||
+          typeof job.name !== 'string' || !Number.isSafeInteger(job.revision) ||
+          !['queued','running','cancelled','failed','done'].includes(job.status)) {
+        throw new Error('分析信息不完整');
+      }
       return job;
     } catch (error) {
       if (!missing(error)) throw error;
@@ -53,6 +58,13 @@ export class Store {
     try {
       const report = parseReport(JSON.parse(await fs.readFile(path.join(this.folder(id), 'report.json'), 'utf8'))) as RepoReport;
       if (report.id !== id) throw new Error('报告与请求的分析不匹配');
+      if (!report.repo?.name || !report.sections?.stack?.data || !report.sections.structure?.data ||
+          !report.sections.architecture || !report.sections.flows || !report.sections.dependencies || !report.sections.setup ||
+          !report.stats?.claims || !report.snapshot || !Array.isArray(report.claims) || !Array.isArray(report.graphs) ||
+          !Array.isArray(report.routes) || !Array.isArray(report.runs) || !Array.isArray(report.snippets) ||
+          !Array.isArray(report.primaryLanguages) || !Array.isArray(report.rejected)) {
+        throw new Error('报告不完整');
+      }
       return report;
     } catch (error) {
       if (!missing(error)) throw error;

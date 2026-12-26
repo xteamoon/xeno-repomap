@@ -50,9 +50,13 @@ export default (app: XenoApp) => {
       send(ctx, jobs.current(ctx.params.id) ?? await jobs.store.get(ctx.params.id));
     }
     async cancel(ctx: RouterContext) { send(ctx, await service().jobs().stop(ctx.params.id)); }
-    async report(ctx: RouterContext) { send(ctx, await service().jobs().store.report(ctx.params.id)); }
+    async report(ctx: RouterContext) {
+      try { send(ctx, await service().jobs().store.report(ctx.params.id)); }
+      catch { fail(ctx, '无法读取报告，请检查文件或重新分析。', 409); }
+    }
     async export(ctx: RouterContext) {
-      const report = await service().jobs().store.report(ctx.params.id);
+      const report = await service().jobs().store.report(ctx.params.id).catch(() => null);
+      if (report === null) return fail(ctx, '无法读取报告，请检查文件或重新分析。', 409);
       if (!report) return fail(ctx);
       ctx.attachment('repomap-' + report.id + '.html');
       ctx.type = 'html';
@@ -66,11 +70,13 @@ export default (app: XenoApp) => {
       if (typeof file !== 'string' || !Number.isSafeInteger(start) || start < 1) return fail(ctx, '文件参数无效', 400);
       const job = await jobs.store.get(id);
       if (!job?.revision) return fail(ctx);
-      const snapshot = await openSnapshot(jobs.store.snapshot(id));
-      const item = snapshot.file(file);
-      if (!item || item.kind !== 'text') return fail(ctx, '快照中没有可读取的文件');
-      const lines = await snapshot.readLines(file);
-      send(ctx, { file, start, total: lines.length, lines: lines.slice(start - 1, start + 199).map(line => line.slice(0, 1600)) });
+      try {
+        const snapshot = await openSnapshot(jobs.store.snapshot(id));
+        const item = snapshot.file(file);
+        if (!item || item.kind !== 'text') return fail(ctx, '快照中没有可读取的文件');
+        const lines = await snapshot.readLines(file);
+        send(ctx, { file, start, total: lines.length, lines: lines.slice(start - 1, start + 199).map(line => line.slice(0, 1600)) });
+      } catch { fail(ctx, '快照内容已改变或无法读取，请重新分析。', 409); }
     }
     async events(ctx: RouterContext) {
       const jobs = service().jobs();

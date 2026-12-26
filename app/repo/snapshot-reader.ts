@@ -1,4 +1,5 @@
 import { promises as fs } from 'fs';
+import { createHash } from 'node:crypto';
 import * as path from 'path';
 import { isSensitivePath } from './sensitive.ts';
 import {
@@ -85,8 +86,11 @@ export async function openSnapshot(snapshotDir: string, signal?: AbortSignal): P
       }
       const target = path.join(filesDir, ...entry.path.split('/'));
       if (await fs.realpath(target) !== target) throw new Error('Snapshot path changed.');
-      const text = await fs.readFile(target, { encoding: 'utf-8', signal });
-      return splitLines(text);
+      const contents = await fs.readFile(target, { signal });
+      if (contents.length !== entry.size || createHash('sha256').update(contents).digest('hex') !== entry.sha256) {
+        throw new Error('快照内容和清单不一致，请重新分析。');
+      }
+      return splitLines(contents.toString('utf8'));
     },
   };
 }
