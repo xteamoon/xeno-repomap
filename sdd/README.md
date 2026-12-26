@@ -1,0 +1,16 @@
+# Xeno RepoMap · SDD
+
+先确定要交付的行为，再选择实现和验收方式。业务工程使用同级 [Xeno](../../xeno/README.md) 的扩展点，框架源码保持独立。
+
+## Part 1 · 从仓库到可核对的报告
+
+| 我想知道 | 入口 |
+| --- | --- |
+| 什么算完成，哪些输入不能读 | [需求与验收](part1-repomap/spec.md) |
+| 哪些代码来自参考实现，哪些由 Xeno 接管 | [设计与取舍](part1-repomap/plan.md) |
+| 每个阶段做到哪里 | [任务和证据](part1-repomap/tasks.md) |
+| 如何分步复现开发 | [施工单](part1-repomap/steps.md) |
+| 从前端一路学到 Agent | [学习记录](part1-repomap/learn.md) |
+| 在自己的机器重复验证 | [实验与验收](part1-repomap/walkthrough.md) |
+
+顺序为 spec → plan → tasks → implement。需求变化先更新对应合同，再记录实验前提、预期、实际结果、异常和修复。每课保留可运行的命令。在线、离线和模拟结果分别标明。
