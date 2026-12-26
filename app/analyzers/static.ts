@@ -16,7 +16,7 @@ import type { SnapshotReader } from '../repo/snapshot-reader.ts';
 import { analyzeDependencies } from './deps/index.ts';
 import { analyzeStack } from './stack/index.ts';
 import { analyzeTree } from './tree/index.ts';
-import type { AnalyzerOutput } from './types.ts';
+import type { AnalyzerOutput, PackageUse } from './types.ts';
 
 /**
  * The part of a report that is produced without a model: technology stack,
@@ -59,9 +59,14 @@ export async function runStaticAnalysis(
   translations?: Record<string, string>,
 ): Promise<StaticAnalysis> {
   const input = { snapshot, language };
-  const stack = await analyzeStack(input);
+  const packageUses: PackageUse[] = [];
+  const dependencies = await analyzeDependencies(input, translations, packageUses);
+  const stack = await analyzeStack(input, packageUses);
   const structure = analyzeTree(input);
-  const dependencies = await analyzeDependencies(input, translations);
+  if (translations) {
+    const alternate = await analyzeStack({ snapshot, language: language === 'zh' ? 'en' : 'zh' }, packageUses);
+    for (const claim of alternate.claims) translations[claim.id] = claim.text;
+  }
 
   const { accepted, rejected } = await validateClaims(
     [...stack.claims, ...structure.claims, ...dependencies.claims],

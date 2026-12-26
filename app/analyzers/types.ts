@@ -69,3 +69,15 @@ export function isAuxiliaryPath(relativePath: string): boolean {
   const segments = relativePath.toLowerCase().split('/');
   return segments.slice(0, -1).some((segment) => AUXILIARY_DIRECTORIES.has(segment));
 }
+
+export function isPrimarySource(file: string): boolean {
+  return !isAuxiliaryPath(file) && !/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(file);
+}
+
+/** JS 解析器已经找到的外部引用。避免为了第二语言重新解析 AST。 */
+export interface PackageUse {
+  name: string;
+  file: string;
+  startLine: number;
+  endLine: number;
+}

@@ -1,6 +1,6 @@
 import type { Claim, DependenciesData, Evidence, Graph, GraphNode } from '../../evidence/types.ts';
 import { type ImportKind, messagesFor } from '../messages.ts';
-import { type AnalyzerInput, type AnalyzerOutput, compareStrings } from '../types.ts';
+import { type AnalyzerInput, type AnalyzerOutput, type PackageUse, compareStrings, isPrimarySource } from '../types.ts';
 import type { LanguageAdapter } from './adapter.ts';
 import { jsAdapter } from './js/index.ts';
 import { goAdapter } from './go/index.ts';
@@ -33,7 +33,7 @@ interface Edge {
 export async function analyzeDependencies({
   snapshot,
   language,
-}: AnalyzerInput, translations?: Record<string, string>): Promise<AnalyzerOutput<DependenciesData>> {
+}: AnalyzerInput, translations?: Record<string, string>, packageUses?: PackageUse[]): Promise<AnalyzerOutput<DependenciesData>> {
   const messages = messagesFor(language);
   const textFiles = snapshot.manifest.files
     .filter((file) => file.kind === 'text')
@@ -65,6 +65,9 @@ export async function analyzeDependencies({
           counts.builtin += 1;
         } else if (resolution.type === 'external') {
           counts.external += 1;
+          if (packageUses && adapter === jsAdapter && ref.kind !== 'type' && isPrimarySource(file)) {
+            packageUses.push({ name: resolution.name, file, startLine: ref.startLine, endLine: ref.endLine });
+          }
           const importers = externals.get(resolution.name) ?? new Set<string>();
           importers.add(file);
           externals.set(resolution.name, importers);

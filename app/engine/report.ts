@@ -1,6 +1,6 @@
 import { draftSetup } from '../analyzers/setup.ts';
-import { analyzeStack, languageStats } from '../analyzers/stack/index.ts';
-import { isAuxiliaryPath } from '../analyzers/types.ts';
+import { languageStats } from '../analyzers/stack/index.ts';
+import { isPrimarySource } from '../analyzers/types.ts';
 import { runStaticAnalysis } from '../analyzers/static.ts';
 import { analyzeRoutes } from '../analyzers/xeno-routes.ts';
 import { messagesFor } from '../analyzers/messages.ts';
@@ -37,7 +37,7 @@ export async function staticReport(job: Job, snapshot: SnapshotReader) {
       },
     }),
     routes: [], runs: [], translations: { [alternate]: t },
-    primaryLanguages: languageStats(m.files.filter(f => !isAuxiliaryPath(f.path) && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(f.path))),
+    primaryLanguages: languageStats(m.files.filter(f => isPrimarySource(f.path))),
     snapshot: { branch: m.branch, skipped: m.skipped, textFiles: m.totals.textFiles, textBytes: m.totals.textBytes },
   };
   const analysis = await runStaticAnalysis(snapshot, language, t.claims);
@@ -45,8 +45,6 @@ export async function staticReport(job: Job, snapshot: SnapshotReader) {
   report.graphs = [...analysis.graphs];
   report.claims = [...analysis.claims];
   report.rejected = [...analysis.rejected];
-  const stack = await analyzeStack({ snapshot, language: alternate });
-  for (const item of stack.claims) t.claims[item.id] = item.text;
   if (!analysis.sections.dependencies.data) {
     t.reasons.dependencies = messagesFor(alternate).noSupportedLanguage('JS, TS, Vue, Python, Go, Java');
   }

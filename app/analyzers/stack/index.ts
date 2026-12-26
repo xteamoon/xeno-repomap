@@ -8,7 +8,7 @@ import type {
 } from '../../evidence/types.ts';
 import { languageOf } from '../languages.ts';
 import { type StackReason, messagesFor } from '../messages.ts';
-import { type AnalyzerInput, type AnalyzerOutput, compareStrings, isAuxiliaryPath } from '../types.ts';
+import { type AnalyzerInput, type AnalyzerOutput, type PackageUse, compareStrings, isAuxiliaryPath } from '../types.ts';
 import { CATEGORY_ORDER, TECHNOLOGIES, type Technology } from './catalog.ts';
 import {
   type ParsedManifest,
@@ -113,7 +113,7 @@ export function languageStats(files: AnalyzerInput['snapshot']['manifest']['file
   return [...stats.values()].sort((a, b) => b.lines - a.lines || compareStrings(a.name, b.name));
 }
 
-export async function analyzeStack({ snapshot, language }: AnalyzerInput): Promise<AnalyzerOutput<StackData>> {
+export async function analyzeStack({ snapshot, language }: AnalyzerInput, uses: PackageUse[] = []): Promise<AnalyzerOutput<StackData>> {
   const messages = messagesFor(language);
   const files = [...snapshot.manifest.files].sort((a, b) => compareStrings(a.path, b.path));
 
@@ -208,6 +208,23 @@ export async function analyzeStack({ snapshot, language }: AnalyzerInput): Promi
     }
   }
 
+  // 框架可能向业务页面提供依赖。主工程无自身声明时，改为引用源码。
+  // fixtures 的版本只描述样例，不能作为业务依赖版本。
+  const declared = new Set([...detections].filter(([, list]) => list.some(d => !d.auxiliary)).map(([id]) => id));
+  const seen = new Set<string>();
+  for (const { name, file, startLine, endLine } of uses) {
+    const tech = LOOKUPS.npm.get(name) ?? LOOKUPS.npmScopes.find(([prefix]) => name.startsWith(prefix))?.[1];
+    if (!tech || declared.has(tech.id)) continue;
+    const key = JSON.stringify([tech.id, file, startLine, endLine]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (detections.get(tech.id)?.[0]?.auxiliary) detections.delete(tech.id);
+    detect(tech, {
+      reason: { type: 'import', file, detail: name },
+      evidence: { file, startLine, endLine },
+    });
+  }
+
   const items: StackItem[] = [];
   const claims: Claim[] = [];
   for (const technology of TECHNOLOGIES) {
@@ -245,7 +262,7 @@ export async function analyzeStack({ snapshot, language }: AnalyzerInput): Promi
       locations: found.length,
       claimId,
     };
-    const version = found.find((detection) => detection.version !== undefined)?.version;
+    const version = found.find(d => d.auxiliary === found[0].auxiliary && d.version !== undefined)?.version;
     if (version !== undefined) {
       item.version = version;
     }

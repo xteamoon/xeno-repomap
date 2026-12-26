@@ -9,7 +9,7 @@ import type { AgentRunEnd, ReportLanguage } from '../evidence/types.ts';
 export type ImportKind = 'import' | 'type' | 'export' | 'require' | 'dynamic' | 'same-package';
 
 export interface StackReason {
-  type: 'dependency' | 'config' | 'field';
+  type: 'dependency' | 'config' | 'field' | 'import';
   file: string;
   /** dependency: the section it is listed in; field: the field name. */
   detail?: string;
@@ -91,6 +91,7 @@ const en: Messages = {
       if (reason.type === 'dependency') {
         return reason.detail ? `listed in ${reason.detail} of \`${reason.file}\`` : `listed in \`${reason.file}\``;
       }
+      if (reason.type === 'import') return `\`${reason.file}\` imports \`${reason.detail}\``;
       if (reason.type === 'field') return `\`${reason.detail}\` is set in \`${reason.file}\``;
       return `\`${reason.file}\` is present`;
     });
@@ -221,6 +222,7 @@ const zh: Messages = {
       if (reason.type === 'dependency') {
         return reason.detail ? `列在 \`${reason.file}\` 的 ${reason.detail} 中` : `列在 \`${reason.file}\` 中`;
       }
+      if (reason.type === 'import') return `\`${reason.file}\` 引用了 \`${reason.detail}\``;
       if (reason.type === 'field') return `\`${reason.file}\` 设置了 \`${reason.detail}\``;
       return `存在 \`${reason.file}\``;
     });

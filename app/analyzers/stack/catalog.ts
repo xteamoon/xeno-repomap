@@ -3,10 +3,8 @@ import type { StackCategory } from '../../evidence/types.ts';
 /**
  * The technologies the stack analyzer can name, and what gives each one away.
  *
- * A technology is reported only when the repository declares it (a
- * dependency, a manifest field) or carries its configuration file. Nothing is
- * guessed from code. A technology missing from this list is simply not
- * reported; adding one is a one-line change.
+ * Sources include declared dependencies, configuration and direct package
+ * references in JS, TS and Vue. A package use never implies a version.
  */
 export interface Technology {
   /** Stable key, also used in claim ids. */
@@ -72,6 +70,13 @@ export const TECHNOLOGIES: Technology[] = [
   { id: 'aiohttp', name: 'aiohttp', category: 'framework', python: ['aiohttp'] },
 
   // ---- UI ----
+  { id: 'vue-flow', name: 'Vue Flow', category: 'ui', npm: ['@vue-flow/core'] },
+  { id: 'vue-router', name: 'Vue Router', category: 'ui', npm: ['vue-router'] },
+  { id: 'dagre', name: 'Dagre', category: 'ui', npm: ['@dagrejs/dagre', 'dagre'] },
+  { id: 'd3-force', name: 'D3 Force', category: 'ui', npm: ['d3-force'] },
+  { id: 'force-graph', name: 'Force Graph', category: 'ui', npm: ['force-graph'] },
+  { id: 'echarts', name: 'Apache ECharts', category: 'ui', npm: ['echarts'] },
+  { id: 'lucide', name: 'Lucide', category: 'ui', npm: ['@lucide/vue', 'lucide-react', 'lucide-vue-next'] },
   { id: 'element-plus', name: 'Element Plus', category: 'ui', npm: ['element-plus'] },
   { id: 'ant-design', name: 'Ant Design', category: 'ui', npm: ['antd', 'ant-design-vue'] },
   { id: 'mui', name: 'MUI', category: 'ui', npm: ['@mui/material'] },
@@ -140,7 +145,7 @@ export const TECHNOLOGIES: Technology[] = [
     id: 'playwright',
     name: 'Playwright',
     category: 'test',
-    npm: ['@playwright/test', 'playwright'],
+    npm: ['@playwright/test', 'playwright', 'playwright-core'],
     python: ['playwright'],
     files: [named('playwright.config', SCRIPT)],
   },
@@ -238,6 +243,7 @@ export const TECHNOLOGIES: Technology[] = [
   { id: 'trpc', name: 'tRPC', category: 'api', npm: ['@trpc/server', '@trpc/client'] },
   { id: 'grpc', name: 'gRPC', category: 'api', npm: ['@grpc/grpc-js'], python: ['grpcio'] },
   { id: 'axios', name: 'Axios', category: 'api', npm: ['axios'] },
+  { id: 'zod', name: 'Zod', category: 'api', npm: ['zod'] },
   { id: 'socket-io', name: 'Socket.IO', category: 'api', npm: ['socket.io', 'socket.io-client'] },
   { id: 'openapi', name: 'OpenAPI', category: 'api', npm: ['@nestjs/swagger', 'swagger-ui-express', 'swagger-jsdoc'] },
   { id: 'pydantic', name: 'Pydantic', category: 'api', python: ['pydantic'] },
