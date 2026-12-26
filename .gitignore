@@ -1,0 +1,16 @@
+node_modules/
+app/public/dist/
+.xeno-repomap/
+.xeno/
+data/
+logs/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+!.env.sample
+config/config.local.*
+.DS_Store
+*.tsbuildinfo
