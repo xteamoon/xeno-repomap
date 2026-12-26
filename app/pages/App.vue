@@ -136,6 +136,7 @@ async function save(type: 'html' | 'json' | 'print') {
     </header>
     <Home v-if="!id" />
     <template v-else>
+      <div class="notice warn" v-if="current?.demonstration">{{ tr('学习样例 · Agent 由本机脚本模拟模型回复，静态分析来自订单示例。','Learning sample · A local script supplied model replies for the shop fixture.') }}</div>
       <div v-if="error" class="notice warn" role="alert">
         {{ error }} <button class="link" @click="attempt++">{{ tr('重试','Retry') }}</button>
       </div>

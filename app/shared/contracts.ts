@@ -53,6 +53,8 @@ export interface ReportRun extends AgentRunInfo {
 }
 
 export interface RepoReport extends Report {
+  /** 仅学习实验的导出副本标记为脚本模拟。 */
+  demonstration?: boolean;
   primaryLanguages: LanguageStat[];
   routes: HttpRoute[];
   runs: ReportRun[];

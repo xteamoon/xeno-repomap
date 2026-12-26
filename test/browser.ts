@@ -109,6 +109,10 @@ test('工作台 · 从 Xeno 到离线报告', { timeout: 120000 }, async t => {
       assert.ok((await page.locator('.source-title').innerText()).includes(p.file + ':' + p.line));
       await closeSource(page);
     }
+    const printed = await page.locator('.print-only p').filter({hasText:'GET /api/project/list'}).textContent();
+    assert.equal(printed!.split(route.entry.file + ':' + route.entry.line).length,2);
+    assert.ok(printed!.includes(route.services[0].file + ':' + route.services[0].line));
+    assert.ok((await page.locator('.print-only').textContent())!.includes('跨目录文件依赖'));
     await tab(page,'architecture');
     await page.locator('.diagram svg g[role=button]').first().press('Enter');
     await page.locator('.reader .fold[open] button.edge').first().click();
