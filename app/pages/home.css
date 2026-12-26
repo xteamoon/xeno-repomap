@@ -1,0 +1,48 @@
+.home { max-width: 1192px; margin: 0 auto; padding: 34px 32px 64px }
+.hero { background: #102d3c; isolation: isolate; position: relative; overflow: hidden; border-radius: 19px; color: white; box-shadow: 0 4px 8px #192d3d0b }
+.hero:before { position: absolute; content: ""; z-index: -1; inset: 0; background: linear-gradient(95deg,#102b3c 0%,#102c3d 41%,#102c3dcc 55%,#102d3c0d 80%),linear-gradient(0deg,#0f283852,transparent 70%) }
+.terrain { position: absolute; height: 100%; width: 57%; inset: 0 0 0 auto; z-index: -2 }
+.hero-content { padding: 42px 0 38px; margin-left: 4.5%; width: 60%; max-width: 678px }
+.eyebrow { display: flex; align-items: center; gap: 10px; color: #77e2cb; font-size: 11px; font-weight: 620; letter-spacing: 2px }
+.eyebrow span { width: 21px; height: 2px; background: #4cd9bb }
+.hero h1 { font-size: 36px; font-weight: 640; letter-spacing: .4px; line-height: 1.4; margin: 13px 0 7px }
+.hero p { font-size: 15px; color: #bcd1da; line-height: 1.7; letter-spacing: .1px }
+.repo-input { margin: 26px 0 16px; padding: 7px 7px 7px 19px; display: flex; align-items: center; height: 59px; gap: 12px; background: white; color: #657b87; box-shadow: 0 6px 18px #041b2d50; border-radius: 12px }
+.repo-input > svg { width: 21px; height: 21px }
+.repo-input:focus-within { box-shadow: 0 0 0 3px #68e2ca75 }
+.repo-input input { color: var(--ink); font-size: 15px; height: 100%; padding: 0 }
+.repo-input button { border-radius: 8px; color: #072f34; background: #48dfc2; height: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0; padding: 0 20px; font-weight: 630; font-size: 15px }
+.repo-input button .lucide { width: 18px; height: 18px; stroke-width: 2.2 }
+.repo-input button:hover { background: #75ebd4 }
+.suggestions { display: flex; align-items: center; gap: 10px; color: #afc7d0; font-size: 13px }
+.suggestions button { color: #e2f3f6; font-size: 12px; display: flex; gap: 6px; align-items: center; padding: 5px 11px; border: 1px solid #e4faf930; border-radius: 7px; background: #ffffff0a }
+.suggestions button:hover { background: #ffffff18 }
+.suggestions svg { width: 14px; height: 14px }
+.suggestions .ai-switch { border-color: transparent; padding-right: 0; background: none; border-radius: 5px; font-size: 13px }
+.ai-switch span { display: inline-block; width: 30px; height: 17px; background: #708892; border-radius: 10px; margin-left: 3px }
+.ai-switch span:before { content: ""; display: block; width: 13px; height: 13px; background: white; border-radius: 50%; margin: 2px; transition: transform .2s }
+.ai-switch span.enabled { background: #0db99b }
+.ai-switch span.enabled:before { transform: translateX(13px) }
+.hero .ai-warning { color: #fece9c; font-size: 13px; margin-top: 12px }
+.home .notice { border-radius: 8px; margin-top: 14px; overflow-wrap: anywhere }
+.history { margin-top: 35px }
+.history h2 { font-size: 20px }
+.head-row { margin-bottom: 16px; gap: 10px }
+.head-row .badge { background: #e2ebed; font-size: 13px; padding: 2px 8px }
+.job { display: grid; align-items: center; grid-template-columns: minmax(180px,2.15fr) minmax(112px,1fr) 1.1fr 1.36fr .85fr 19px; padding: 17px 23px; gap: 14px; color: #405969; font-size: 13px }
+.job .name { min-width: 0; gap: 13px }
+.job .name strong { color: var(--ink); font-size: 15px; font-weight: 630 }
+.job .name .small svg { margin-left: 5px }
+.job.columns { padding-top: 12px; padding-bottom: 12px; background: #fafdfe; color: #607686; font-size: 12px; font-weight: 550 }
+.job.result { border-top: 1px solid #e6edef }
+.job.result:hover { background: #f5fbfa }
+.job.result:hover .name strong, .job.result:hover > svg { color: var(--accent) }
+.numbers { font-variant-numeric: tabular-nums }
+.numbers span { margin: 0 5px }
+.home-footer { display: flex; gap: 12px; margin-top: 18px; align-items: center; font-size: 12px; color: var(--subtle) }
+.home-footer svg { width: 14px; height: 14px }
+.home-footer .link { font-size: 12px }
+.modal { width: min(520px,94vw); padding: 26px; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 20px 50px #13334430 }
+.modal h3 { margin: 21px 0 5px }
+.modal code, .modal p { display: block; color: var(--muted); overflow-wrap: anywhere; margin: 5px 0 }
+dialog::backdrop { background: #0a1b2c50; backdrop-filter: blur(2px) }

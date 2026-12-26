@@ -17,6 +17,8 @@ test('真实 Xeno 服务同源、签名、参数、SSE、快照和重启读取',
   assert.equal((await bad.json()).code, 445);
   assert.equal((await fetch(app.origin + '/api/ai/agent/list', { headers: headers() })).status, 404);
   await assert.rejects(app.get('/jobs', { input: 'a', command: 'anything' }), /validate/);
+  await assert.rejects(app.get('/jobs', { input: app.settings.demo, language: 'fr' }));
+  await assert.rejects(app.get('/jobs', { input: app.settings.demo, ai: 'false' }));
   await assert.rejects(app.submit({ input: '/', ai: false }), /outside/);
   await assert.rejects(app.submit({ input: app.settings.demo, ai: true }), /模型/);
   const job = await app.submit({ input: app.settings.demo });

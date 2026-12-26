@@ -67,6 +67,10 @@ export class Jobs {
 
   async start(request: StartRequest): Promise<Job> {
     await this.ready;
+    if ((request.language !== undefined && request.language !== 'zh' && request.language !== 'en') ||
+        (request.ai !== undefined && typeof request.ai !== 'boolean')) {
+      throw new RepoError('INVALID_INPUT', 'language 只接受 zh 或 en，ai 需要布尔值。');
+    }
     const source = await parseRepoInput(request.input);
     if (request.ai && (!this.options.model || !this.infer)) {
       throw new RepoError('INVALID_INPUT', '未配置可用的模型，请关闭 AI 分析或先配置模型。');

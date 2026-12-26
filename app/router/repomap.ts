@@ -12,5 +12,6 @@ export default (app: XenoApp, router: KoaRouter) => {
   router.get('/api/repomap/jobs/:id/events', ctrl.events.bind(ctrl));
   router.post('/api/repomap/jobs/:id/cancel', ctrl.cancel.bind(ctrl));
   router.get('/api/repomap/jobs/:id/report', ctrl.report.bind(ctrl));
+  router.get('/api/repomap/jobs/:id/export', ctrl.export.bind(ctrl));
   router.get('/api/repomap/jobs/:id/file', ctrl.file.bind(ctrl));
 };

@@ -15,7 +15,10 @@ export function githubBlobUrl(
   if (repo.source !== 'github' || !repo.commit || !repo.url || !file) {
     return null;
   }
-  const base = `${repo.url}/blob/${repo.commit}/${file.split('\\').join('/')}`;
+  if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(repo.url)) return null;
+  const parts = file.split(/[/\\]/);
+  if (parts.some(part => part === '..' || part === '.')) return null;
+  const base = `${repo.url}/blob/${repo.commit}/${parts.map(encodeURIComponent).join('/')}`;
   if (startLine === undefined) {
     return base;
   }

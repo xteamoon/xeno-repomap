@@ -7,7 +7,8 @@ export default (app: XenoApp) => {
     const host = ctx.get('host');
     const origin = ctx.get('origin');
     const local = ['127.0.0.1:', 'localhost:'].some(prefix => host === prefix + process.env.PORT);
-    if (!local || (origin && origin !== 'http://' + host) || ctx.get('sec-fetch-site') === 'cross-site') {
+    const api = ctx.path.startsWith('/api/repomap/');
+    if (!local || (origin && origin !== 'http://' + host) || (api && ctx.get('sec-fetch-site') === 'cross-site')) {
       ctx.status = 403;
       ctx.body = { success: false, message: '仅允许工作台同源访问' };
       return;
@@ -16,8 +17,8 @@ export default (app: XenoApp) => {
     ctx.set('Referrer-Policy', 'no-referrer');
     ctx.set('X-Frame-Options', 'DENY');
     ctx.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
-    if (ctx.path.startsWith('/api/repomap/')) {
-      ctx.set('Cache-Control', 'no-store');
+    ctx.set('Cache-Control', api ? 'no-store' : 'no-cache');
+    if (api) {
       if (ctx.get('x-repomap-client') !== 'xeno') {
         ctx.status = 403;
         ctx.body = { success: false, message: '缺少工作台请求头' };

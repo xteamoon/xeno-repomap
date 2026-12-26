@@ -24,3 +24,9 @@ test('returns null for local repositories and incomplete data', () => {
   assert.equal(githubBlobUrl({ ...repo, commit: null }, 'a.ts', 1), null);
   assert.equal(githubBlobUrl(repo, '', 1), null);
 });
+
+test('encodes file names and refuses links outside the GitHub repository', () => {
+  assert.equal(githubBlobUrl(repo, 'a #b/问?.ts', 2), repo.url + '/blob/' + repo.commit + '/a%20%23b/%E9%97%AE%3F.ts#L2');
+  assert.equal(githubBlobUrl({ ...repo, url: 'https://example.org/user/repo' }, 'main.ts'), null);
+  assert.equal(githubBlobUrl(repo, '../main.ts'), null);
+});

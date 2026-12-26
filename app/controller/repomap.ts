@@ -6,6 +6,7 @@ import type { RepoService } from '../service/repomap.ts';
 import { finished, type Job, type StartRequest } from '../shared/contracts.ts';
 import { openSnapshot } from '../repo/snapshot-reader.ts';
 import { RepoError } from '../repo/errors.ts';
+import { exportHtml } from '../engine/export.ts';
 
 function fail(ctx: RouterContext, message = '找不到分析记录', status = 404) {
   ctx.status = status;
@@ -50,6 +51,13 @@ export default (app: XenoApp) => {
     }
     async cancel(ctx: RouterContext) { send(ctx, await service().jobs().stop(ctx.params.id)); }
     async report(ctx: RouterContext) { send(ctx, await service().jobs().store.report(ctx.params.id)); }
+    async export(ctx: RouterContext) {
+      const report = await service().jobs().store.report(ctx.params.id);
+      if (!report) return fail(ctx);
+      ctx.attachment('repomap-' + report.id + '.html');
+      ctx.type = 'html';
+      ctx.body = await exportHtml(report);
+    }
     async file(ctx: RouterContext) {
       const jobs = service().jobs();
       const id = ctx.params.id;

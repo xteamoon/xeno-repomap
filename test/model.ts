@@ -68,7 +68,7 @@ function stream(res: ServerResponse, body: Body, call?: Call) {
   res.end('data: [DONE]\n\n');
 }
 
-export async function modelServer(mode: 'ok' | 'fail' | 'pause' = 'ok') {
+export async function modelServer(mode: 'ok' | 'fail' | 'pause' = 'ok', latencyMs = 0) {
   const requests: Body[] = [];
   const received = Promise.withResolvers<void>();
   const server = createServer(async (req, res) => {
@@ -80,6 +80,7 @@ export async function modelServer(mode: 'ok' | 'fail' | 'pause' = 'ok') {
       requests.push(body);
       received.resolve();
       if (mode === 'pause') return;
+      if (latencyMs) await new Promise(resolve => setTimeout(resolve, latencyMs));
       if (mode === 'fail') {
         res.writeHead(503, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ error: { message: 'UPSTREAM_PRIVATE_ERROR' } }));
