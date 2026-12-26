@@ -20,7 +20,8 @@ export function options(): Options {
     demo: path.resolve('fixtures/xeno-shop'),
     xeno: path.resolve('..', 'xeno'),
     limits: { maxFiles: 20000, maxFileBytes: 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
-    slots: 2, cloneTimeoutMs: 180000, agentTimeoutMs: 600000,
+    slots: 2, cloneTimeoutMs: 180000,
+    agentTimeoutMs: Math.max(100, Math.min(1800000, Math.trunc(Number(process.env.REPOMAP_AGENT_TIMEOUT_MS)) || 600000)),
     hasGithubToken: Boolean(githubToken), githubToken,
   };
 }
