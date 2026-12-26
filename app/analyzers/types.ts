@@ -52,6 +52,7 @@ const AUXILIARY_DIRECTORIES = new Set([
   'demos',
   'doc',
   'docs',
+  'sdd',
   'website',
   'site',
   'benchmark',

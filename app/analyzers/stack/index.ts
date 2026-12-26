@@ -83,7 +83,7 @@ function buildLookups(): {
 
 const LOOKUPS = buildLookups();
 
-function languageStats(files: AnalyzerInput['snapshot']['manifest']['files']): LanguageStat[] {
+export function languageStats(files: AnalyzerInput['snapshot']['manifest']['files']): LanguageStat[] {
   const stats = new Map<string, LanguageStat>();
   for (const file of files) {
     if (file.kind !== 'text') {

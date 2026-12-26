@@ -33,7 +33,7 @@ interface Edge {
 export async function analyzeDependencies({
   snapshot,
   language,
-}: AnalyzerInput): Promise<AnalyzerOutput<DependenciesData>> {
+}: AnalyzerInput, translations?: Record<string, string>): Promise<AnalyzerOutput<DependenciesData>> {
   const messages = messagesFor(language);
   const textFiles = snapshot.manifest.files
     .filter((file) => file.kind === 'text')
@@ -143,6 +143,9 @@ export async function analyzeDependencies({
   const graph: Graph = { id: DEPENDENCY_GRAPH_ID, kind: 'dependencies', nodes, edges: [] };
   sortedEdges.forEach((edge, index) => {
     const claimId = `dep-${index + 1}`;
+    if (translations) {
+      translations[claimId] = messagesFor(language === 'zh' ? 'en' : 'zh').importEdge(edge.from, edge.to, edge.kinds);
+    }
     claims.push({
       id: claimId,
       text: messages.importEdge(edge.from, edge.to, edge.kinds),

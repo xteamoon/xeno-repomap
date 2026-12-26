@@ -107,7 +107,7 @@ const en: Messages = {
     return 'This version of xeno-repomap does not produce this part yet.';
   },
   noModel() {
-    return 'This part is written by a model, and no model is configured. Put an API key in config/config.local.js (see config/config.local.example.js) and run the analysis again.';
+    return 'AI was not enabled for this run. Configure a model and select AI analysis to generate this section.';
   },
   agentProducedNothing(ended, rejected, error) {
     const why = {
@@ -237,7 +237,7 @@ const zh: Messages = {
     return '当前版本的 xeno-repomap 还不产出这一部分。';
   },
   noModel() {
-    return '这一部分由模型产出，而当前没有配置模型。在 config/config.local.js 填入 API key（参考 config/config.local.example.js）后重新分析。';
+    return '本次未使用模型。配置好模型后，在新建分析时开启 AI 分析即可生成这一节。';
   },
   agentProducedNothing(ended, rejected, error) {
     const why = {

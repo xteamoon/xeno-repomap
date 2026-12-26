@@ -56,11 +56,12 @@ function toSection<TData>(
 export async function runStaticAnalysis(
   snapshot: SnapshotReader,
   language: ReportLanguage,
+  translations?: Record<string, string>,
 ): Promise<StaticAnalysis> {
   const input = { snapshot, language };
   const stack = await analyzeStack(input);
   const structure = analyzeTree(input);
-  const dependencies = await analyzeDependencies(input);
+  const dependencies = await analyzeDependencies(input, translations);
 
   const { accepted, rejected } = await validateClaims(
     [...stack.claims, ...structure.claims, ...dependencies.claims],
