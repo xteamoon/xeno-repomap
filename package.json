@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "用 Xeno、TypeScript 和可核对的源码引用读懂一个仓库",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22.15"

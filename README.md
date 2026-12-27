@@ -98,3 +98,9 @@ npm run lab
 `check` 依次运行 TypeScript 和 Vue 类型检查、常规测试与 Vite 构建。浏览器测试用本机 Chrome 或 Chromium，无需登录。学习实验和集成测试使用临时目录与本机模拟模型。真实外部模型、账号与私有 GitHub 权限的验证范围见[验收记录](sdd/part1-repomap/walkthrough.md)。
 
 后端走 Xeno 的 Koa 装载器，模型走真实 app.ai、LangGraph 和 Skill。工作台使用 Vue 3、Vite、D3 Force、Dagre。部分解析器、证据校验、推断组件和测试移植自 [fsiaonma/elpis-repomap](https://github.com/fsiaonma/elpis-repomap/tree/142de0391bfda17ef0f7bddb530691fda84555cf)，保留[原 MIT 许可](third-party/elpis-repomap.LICENSE)。
+
+## 许可证
+
+本项目的原创部分采用 [MIT + NO CLAUDE 许可（MITNC-1.0）](LICENSE)。本许可不向 Anthropic, PBC 等主体授予权利，具体范围见第 2 条。
+
+来自 elpis-repomap 的代码和测试样例继续适用[原 MIT 许可](third-party/elpis-repomap.LICENSE)，具体范围见[第三方代码声明](third-party/README.md)。
