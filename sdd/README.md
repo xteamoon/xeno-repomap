@@ -13,4 +13,10 @@
 | 从前端一路学到 Agent | [学习记录](part1-repomap/learn.md) |
 | 在自己的机器重复验证 | [实验与验收](part1-repomap/walkthrough.md) |
 
+## Part 2 · 用 Xeno 的模型读 Xeno
+
+先看[学习记录与实测范围](part2-real-model/learn.md)，再按[人工源码对照](part2-real-model/reference.md)区分装配关系、运行时调用和业务语义。每个阶段的真实执行情况见[验收记录](part2-real-model/tasks.md)。
+
+[需求](part2-real-model/spec.md) · [实验设计](part2-real-model/plan.md) · [施工单](part2-real-model/steps.md) · [复现实验](part2-real-model/walkthrough.md)
+
 顺序为 spec → plan → tasks → implement。需求变化先更新对应合同，再记录实验前提、预期、实际结果、异常和修复。每课保留可运行的命令。在线、离线和模拟结果分别标明。

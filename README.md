@@ -45,6 +45,8 @@ CLI（command-line interface，命令行）可单独生成静态报告。网页�
 
 ### 配置与数据流向
 
+用自己的模型分析同级 Xeno 时，参见[自分析实验](sdd/part2-real-model/walkthrough.md)和[学习记录](sdd/part2-real-model/learn.md)。实验先在本机准备脱敏快照，分别提供配置检查、显式推断和离线复核入口。
+
 配置来自启动进程的环境。只有手动打开本次任务的「AI 分析」才会调用模型。若使用本机配置文件，可参考 [.env.example](.env.example)，在本项目创建未纳入版本管理的 `.env`，构建后执行下方命令。常规的 `npm start` 读取当前进程已导出的变量。
 
 ```sh
