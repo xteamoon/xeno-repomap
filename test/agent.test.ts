@@ -5,6 +5,9 @@ import path from 'node:path';
 import { temp, server } from './helpers.ts';
 import { modelServer } from './model.ts';
 import type { Job, RepoReport } from '../app/shared/contracts.ts';
+import { Store } from '../app/engine/store.ts';
+import { openSnapshot } from '../app/repo/snapshot-reader.ts';
+import { audit } from '../sdd/part2-real-model/audit.ts';
 
 test('模拟兼容流驱动真实 Xeno Agent，先错引、再修正、保留被拒原因、仅翻译已接受文本', { timeout: 35000 }, async t => {
   const dir = await temp(t);
@@ -24,6 +27,24 @@ test('模拟兼容流驱动真实 Xeno Agent，先错引、再修正、保留被
   assert.equal(report.sections.architecture.data?.submissions.corrected, 1);
   assert.equal(report.sections.flows.data?.flows[0].steps, 2);
   assert.equal(report.stats.claims.inferred, 6);
+  await t.test('离线复核能识别错引、错连和错误的运行归属', async () => {
+    const snapshot = await openSnapshot(new Store(dir).snapshot(job.id));
+    const count = model.requests.length;
+    const result = await audit(report, snapshot);
+    assert.equal(result.citations, 6);
+    assert.equal(result.unlinkedRuns, 0);
+    const wrongQuote = structuredClone(report);
+    wrongQuote.claims.find(c => c.source === 'inferred')!.evidence[0].quote = 'a quote that does not exist';
+    await assert.rejects(audit(wrongQuote, snapshot), /无法在快照中复验/);
+    const wrongEdge = structuredClone(report);
+    const arrow = wrongEdge.graphs.find(g => g.kind === 'flow')!.edges[0];
+    arrow.from = arrow.to;
+    await assert.rejects(audit(wrongEdge, snapshot), /流程箭头/);
+    const wrongAgent = structuredClone(report);
+    wrongAgent.claims.find(c => c.source === 'inferred')!.runId = report.runs[2].runId;
+    await assert.rejects(audit(wrongAgent, snapshot), /运行编号/);
+    assert.equal(model.requests.length, count);
+  });
   assert.equal(report.stats.rejected, 1);
   assert.equal(report.rejected[0].reasons[0].code, 'QUOTE_MISMATCH');
   assert.ok(report.runs.every(r => r.runId && r.ended === 'completed'));
