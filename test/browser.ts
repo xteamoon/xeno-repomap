@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile, access, cp } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Page } from 'playwright-core';
 import { server, temp } from './helpers.ts';
 import { modelServer } from './model.ts';
@@ -37,7 +37,13 @@ test('工作台 · 从 Xeno 到离线报告', { timeout: 120000 }, async t => {
   const dir = await temp(t);
   const model = await modelServer('ok', 30);
   t.after(model.close);
-  const app = await server(dir, model.config);
+  // 使用当前锁定的 npm 包作为待分析样本，避开工作区同级源码和 node_modules 的忽略规则。
+  const framework = path.join(dir, 'xeno');
+  const installed = path.dirname(fileURLToPath(import.meta.resolve('@xteamoon/xeno/package.json')));
+  await cp(installed, framework, { recursive: true, filter: file => path.basename(file) !== 'node_modules' });
+  const app = await server(path.join(dir, 'data'), {
+    ...model.config, REPOMAP_XENO_DIR: framework, REPOMAP_ROOTS: [framework, path.resolve('fixtures')].join(path.delimiter),
+  });
   t.after(app.close);
   const chromePath = await chrome();
   const browser = await chromium.launch({ executablePath: chromePath, headless: true });
@@ -86,7 +92,7 @@ test('工作台 · 从 Xeno 到离线报告', { timeout: 120000 }, async t => {
       await closeSource(page);
     }
     await tab(page,'structure');
-    await page.locator('.reader input').fill('app/router/project.ts');
+    await page.locator('.reader input').fill('dist/app/router/project.js');
     await page.locator('button.tree').first().click();
     await page.locator('.code-grid').waitFor();
     await closeSource(page);

@@ -39,7 +39,7 @@ export const TECHNOLOGIES: Technology[] = [
   { id: 'electron', name: 'Electron', category: 'runtime', npm: ['electron'] },
 
   // ---- frameworks ----
-  { id: 'xeno', name: 'Xeno', category: 'framework', npm: ['xeno'], files: [/^xeno-core\/index\.[tj]s$/] },
+  { id: 'xeno', name: 'Xeno', category: 'framework', npm: ['@xteamoon/xeno', 'xeno'], files: [/^(?:dist\/)?xeno-core\/index\.[tj]s$/] },
   { id: 'elpis', name: 'elpis', category: 'framework', npm: ['@fsiaonma/elpis'] },
   { id: 'react', name: 'React', category: 'framework', npm: ['react'] },
   { id: 'vue', name: 'Vue', category: 'framework', npm: ['vue'] },

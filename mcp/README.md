@@ -35,7 +35,7 @@ node -p 'require("node:path").resolve("mcp/index.ts")'
 | 工具 | 示例参数 | 结果 |
 | --- | --- | --- |
 | `repomap_config_status` | `{}` | 是否能连接、模型目标、允许根目录数与限额 |
-| `repomap_analyze` | `{"input":"@demo"}` | 新任务 id 和报告地址。也支持 @xeno、本机绝对路径和 GitHub 根地址 |
+| `repomap_analyze` | `{"input":"@demo"}` | 新任务 id 和报告地址。也支持本机绝对路径和 GitHub 根地址。配置状态中 xenoAvailable 为 true 时可用 @xeno 分析本地框架源码 |
 | `repomap_status` | `{"id":"<id>"}` | 阶段、状态与可读版本 revision |
 | `repomap_history` | `{"query":"shop","limit":5}` | 找回历史任务编号 |
 | `repomap_report` | `{"id":"<id>"}` | 主语言、技术与版本、章节和运行摘要 |

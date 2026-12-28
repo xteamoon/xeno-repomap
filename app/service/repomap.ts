@@ -1,4 +1,4 @@
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { XenoApp } from '../types/xeno.ts';
 import { Jobs } from '../engine/jobs.ts';
 import { options } from '../engine/options.ts';
 import { createInference, modelInfo } from '../inference/xeno-runner.ts';

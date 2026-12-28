@@ -1,4 +1,4 @@
-import type { RouterSchemaMap } from 'xeno/types/app.ts';
+import type { RouterSchemaMap } from '../types/xeno.ts';
 export default {
   '/api/repomap/jobs': {
     post: {

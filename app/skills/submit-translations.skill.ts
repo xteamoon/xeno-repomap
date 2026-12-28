@@ -1,4 +1,4 @@
-import type { SkillDefinition } from 'xeno';
+import type { SkillDefinition } from '@xteamoon/xeno';
 import { sessionOf, type SkillRunContext } from '../inference/session.ts';
 
 /**

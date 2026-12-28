@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PassThrough } from 'node:stream';
 import type { RouterContext } from 'koa-router';
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { XenoApp } from '../types/xeno.ts';
 import type { RepoService } from '../service/repomap.ts';
 import { finished, type Job, type StartRequest } from '../shared/contracts.ts';
 import { openSnapshot } from '../repo/snapshot-reader.ts';

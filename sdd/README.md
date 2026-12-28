@@ -1,6 +1,6 @@
 # Xeno RepoMap · SDD
 
-先确定要交付的行为，再选择实现和验收方式。业务工程使用同级 [Xeno](../../xeno/README.md) 的扩展点，框架源码保持独立。
+先确定要交付的行为，再选择实现和验收方式。业务工程通过 npm 安装 [@xteamoon/xeno](https://www.npmjs.com/package/@xteamoon/xeno)。[T11 迁移记录](part1-repomap/lessons/T11.md)说明运行依赖、类型和源码分析样本的区别。早期课文链接到同级 Xeno 仓库，只有跟读框架源码时才需要另行检出。
 
 ## Part 1 · 从仓库到可核对的报告
 

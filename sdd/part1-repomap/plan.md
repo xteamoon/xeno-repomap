@@ -4,7 +4,7 @@
 
 ## 基线
 
-- 框架取同级 xeno 的 part3-agent，检查时为 24dda4b。通过 file:../xeno 使用。框架运行 serverStart、Koa 装载器、配置合并、app.ai 和 LangGraph。应用单独管理版本，不改框架与其他业务仓库。
+- 框架使用 npm 的 [@xteamoon/xeno](https://www.npmjs.com/package/@xteamoon/xeno) 1.0.1。锁定版本及完整性摘要。服务从包入口加载，实验中需要的内部模块使用包内编译结果。仅类型引用在执行前擦除。原本的同级仓库可以作为分析对象，运行 RepoMap 不再需要它。
 - 参考 [elpis-repomap 142de03](https://github.com/fsiaonma/elpis-repomap/tree/142de0391bfda17ef0f7bddb530691fda84555cf)。保留 MIT 许可，移植可独立测试的 TS 解析、证据、推断和样例。按清单校验上游文件再移植。Koa 接入、任务存储、Xeno 专项分析、产品界面和客户端由业务工程实现。
 - Node 24 原生擦除类型，NodeNext、strict、显式 .ts 导入。浏览器使用 Vue 3 和 TypeScript。Xeno 默认收集 entry.*.js 且现有 9002 已有服务，采用独立的 Vite TS 入口，产物交由 Xeno 的 koa-static 服务。前后端可同源运行，无需第二个端口。
 

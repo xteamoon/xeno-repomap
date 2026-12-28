@@ -1,4 +1,4 @@
-import type { AgentDefinition } from 'xeno';
+import type { AgentDefinition } from '@xteamoon/xeno';
 import prompt from '../prompts/translator.prompt.ts';
 
 /**

@@ -1,5 +1,5 @@
 import type KoaRouter from 'koa-router';
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { XenoApp } from '../types/xeno.ts';
 import type { RepoController } from '../controller/repomap.ts';
 
 export default (app: XenoApp, router: KoaRouter) => {

@@ -6,7 +6,7 @@ import { buildDirectoryIndex, DEFAULT_READING_LIMITS, type DirectoryIndex, type 
 import { type SubmissionLimits, Submissions, type SubmittedKind } from './submissions.ts';
 import type { TranslationJob } from './translations.ts';
 
-import type { SkillContext } from 'xeno';
+import type { SkillContext } from '@xteamoon/xeno';
 
 // 身份由任务服务在调用 app.ai.orchestrator.run 时创建，模型不能选择快照。
 export type SkillRunContext = SkillContext;

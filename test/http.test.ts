@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { headers } from '../app/shared/client.ts';
 import { base, type Job, type RepoReport } from '../app/shared/contracts.ts';
@@ -8,8 +8,9 @@ import { server, temp } from './helpers.ts';
 
 test('真实 Xeno 服务同源、签名、参数、SSE、快照和重启读取', { timeout: 40000 }, async t => {
   const dir = await temp(t);
-  const app = await server(dir);
+  const app = await server(dir, { REPOMAP_XENO_DIR: path.resolve('fixtures/unavailable-xeno') });
   t.after(app.close);
+  assert.equal(app.settings.xeno, '', '没有 Xeno 源码时仍可独立启动，隐藏无效的快捷入口');
   const url = app.origin + base;
   assert.equal((await fetch(url + '/settings')).status, 403);
   assert.equal((await fetch(url + '/settings', { headers: { ...headers(), origin: 'https://example.org' } })).status, 403);
@@ -35,7 +36,10 @@ test('真实 Xeno 服务同源、签名、参数、SSE、快照和重启读取',
   assert.equal(report.repo.path, undefined);
   assert.equal(report.routes.length, 3);
   assert.equal(report.sections.architecture.status, 'unavailable');
-  assert.ok(report.sections.stack.data?.items.some(i => i.id === 'xeno'));
+  const framework = report.sections.stack.data?.items.find(i => i.id === 'xeno');
+  assert.equal(framework?.scope, 'primary');
+  const installed = JSON.parse(await readFile(new URL(import.meta.resolve('@xteamoon/xeno/package.json')), 'utf8'));
+  assert.equal(framework?.version, installed.version);
   assert.ok(report.translations?.en?.steps.install);
   assert.equal(report.stats.claims.inferred, 0);
   assert.ok(report.claims.every(c => c.source === 'static'));

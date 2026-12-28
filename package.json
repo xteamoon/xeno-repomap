@@ -27,11 +27,11 @@
     "@dagrejs/dagre": "1.1.8",
     "@lucide/vue": "1.96.0",
     "@modelcontextprotocol/sdk": "1.30.0",
+    "@xteamoon/xeno": "1.0.1",
     "d3-force": "3.0.0",
     "md5": "2.3.0",
     "typescript": "5.9.3",
     "vue": "3.5.47",
-    "xeno": "file:../xeno",
     "zod": "4.6.7"
   },
   "devDependencies": {

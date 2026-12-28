@@ -4,7 +4,7 @@ import { download, palette } from './state.ts';
 
 export function folder(file: string) {
   const parts = file.split('/');
-  return parts.length === 1 ? './' : parts.slice(0, Math.min(parts.length - 1, /^(app|src|packages|lib)$/.test(parts[0]) ? 2 : 1)).join('/');
+  return parts.length === 1 ? './' : parts.slice(0, Math.min(parts.length - 1, /^(app|src|packages|lib|dist)$/.test(parts[0]) ? 2 : 1)).join('/');
 }
 export type Bundle = { from: string; to: string; edges: GraphEdge[] };
 export function aggregate(graph: Graph) {

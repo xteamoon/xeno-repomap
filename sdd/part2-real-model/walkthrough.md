@@ -1,6 +1,6 @@
 # Part 2 · 复现实验
 
-从 xeno-repomap 根目录执行。实测 Node 24.19.0。Xeno、elpis-demo 与本项目同级。前两节可以完全离线完成。
+从 xeno-repomap 根目录执行。实测 Node 24.19.0。运行框架来自 npm。这个实验另外需要一个待分析的 Xeno Git 仓库，默认 `../xeno`，可通过 `REPOMAP_XENO_DIR` 指定。只有选择 elpis-demo 的模型配置时才需要同级 elpis-demo。前两节可以完全离线完成。
 
 ## 复现静态对照
 
@@ -8,7 +8,7 @@
 node --experimental-strip-types sdd/part2-real-model/baseline.ts
 ```
 
-脚本只分析同级 Xeno 当前 HEAD。临时目录会自动清理，已有工作台记录不变。检查输出的 `commit`、`digest` 与[实验记录](learn.md)是否相同。提交不同或遮盖规则变化时，不应直接比较图的数量。
+脚本只分析指定的 Xeno 仓库当前 HEAD。临时目录会自动清理，已有工作台记录不变。检查输出的 `commit`、`digest` 与[实验记录](learn.md)是否相同。提交不同或遮盖规则变化时，不应直接比较图的数量。
 
 ## 项目列表的反例
 
@@ -16,7 +16,7 @@ node --experimental-strip-types sdd/part2-real-model/baseline.ts
 
 ```sh
 (
-cd ../xeno || exit
+cd "${REPOMAP_XENO_DIR:-../xeno}" || exit
 node --experimental-strip-types --input-type=module <<'JS'
 import Controller from './app/controller/project.ts'
 import Service from './app/service/project.ts'
@@ -43,7 +43,7 @@ JS
 
 ```sh
 (
-cd ../xeno || exit
+cd "${REPOMAP_XENO_DIR:-../xeno}" || exit
 IP=127.0.0.1 PORT=0 _ENV=local ./node_modules/.bin/mocha --exit \
   test/controller/project.test.js test/ai/langgraph.test.js \
   test/ai/http.test.js test/ai/ingest.test.js

@@ -1,4 +1,4 @@
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { XenoApp } from './types/xeno.ts';
 import type { Middleware } from 'koa';
 
 export default (app: XenoApp) => {
@@ -31,5 +31,5 @@ export default (app: XenoApp) => {
     }
     await next();
   };
-  (app as unknown as { middleware: Middleware[] }).middleware.unshift(guard);
+  app.middleware.unshift(guard);
 };

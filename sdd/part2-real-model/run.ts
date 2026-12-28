@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { parseEnv } from 'node:util';
-import type { AiRuntime, LlmModelConfig } from 'xeno';
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { AiAppLike, AiRuntime, LlmModelConfig } from '@xteamoon/xeno';
 import config from '../../config/config.default.ts';
 import { Jobs } from '../../app/engine/jobs.ts';
 import { options } from '../../app/engine/options.ts';
@@ -19,7 +18,7 @@ class ExperimentError extends Error {}
 // 只取定义模型所需的字段，不导入其他业务的数据库、MCP、工具或代理配置。
 function selectedModel(): LlmModelConfig | undefined {
   if (source === 'elpis-demo') {
-    const { deepMerge } = require('xeno/xeno-core/utils/deep-merge.ts');
+    const { deepMerge } = require('@xteamoon/xeno/dist/xeno-core/utils/deep-merge.js');
     const base = require('../../../elpis-demo/config/config.default.js');
     const local = existsSync('../elpis-demo/config/config.local.js')
       ? require('../../../elpis-demo/config/config.local.js') : {};
@@ -51,7 +50,9 @@ async function main() {
     ...config.ai.llm.models.repomap, model, apiKey, baseURL,
     timeoutMs: entry.timeoutMs ?? config.ai.llm.models.repomap.timeoutMs,
   } } };
-  const app = { config: { ai: { ...config.ai, llm } }, logger: { info() {}, error() {} } } as unknown as XenoApp;
+  const app: AiAppLike & { ai?: AiRuntime } = {
+    config: { ai: { ...config.ai, llm } }, service: {}, logger: { info() {}, error() {} },
+  };
   const info = modelInfo(app);
   if (!info) throw new ExperimentError('模型地址或配置不符合 RepoMap 要求，未发送请求。');
   console.log('配置来源', source, '模型', info.model, '服务主机', info.endpoint);
@@ -59,7 +60,7 @@ async function main() {
 
   await withXeno(async (input, _temp, commit, masked) => {
     // 直接装配 Xeno 原有的运行时。不监听端口，不让其他任务复用本次凭据。
-    const runtime: { createAiRuntime(app: XenoApp): AiRuntime } = require('xeno/app/ai/index.ts');
+    const runtime: { createAiRuntime(app: AiAppLike): AiRuntime } = require('@xteamoon/xeno/dist/app/ai/index.js');
     app.ai = runtime.createAiRuntime(app);
     const opts = { ...options(), roots: [input], model: info };
     const infer = createInference(app.ai, info, opts.agentTimeoutMs);

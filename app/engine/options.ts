@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Settings } from '../shared/contracts.ts';
 
@@ -18,7 +19,8 @@ export function options(): Options {
     roots,
     dir: path.resolve(process.env.REPOMAP_DATA_DIR || '.xeno-repomap'),
     demo: path.resolve('fixtures/xeno-shop'),
-    xeno: path.resolve('..', 'xeno'),
+    // 仅用于快速选择分析目标。运行时框架始终从 npm 加载。
+    xeno: path.resolve(process.env.REPOMAP_XENO_DIR || '../xeno'),
     limits: { maxFiles: 20000, maxFileBytes: 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
     slots: 2, cloneTimeoutMs: 180000,
     agentTimeoutMs: Math.max(100, Math.min(1800000, Math.trunc(Number(process.env.REPOMAP_AGENT_TIMEOUT_MS)) || 600000)),
@@ -32,5 +34,6 @@ export function publicSettings({ roots, demo, xeno, limits, hasGithubToken, mode
     const sub = path.relative(root, file);
     return !sub.startsWith('..') && !path.isAbsolute(sub);
   });
-  return { roots, demo: permitted(demo) ? demo : '', xeno: permitted(xeno) ? xeno : '', limits, hasGithubToken, model };
+  const hasXenoSource = permitted(xeno) && existsSync(path.join(xeno, 'package.json'));
+  return { roots, demo: permitted(demo) ? demo : '', xeno: hasXenoSource ? xeno : '', limits, hasGithubToken, model };
 }

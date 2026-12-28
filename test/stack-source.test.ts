@@ -33,8 +33,9 @@ test('主工程直接引用的技术用源码定位，不借用示例版本，�
   assert.equal(items.find(i=>i.id === 'react')?.scope,'auxiliary');
   assert.ok(!items.some(i=>i.id === 'fastify'));
   for (const id of ['element-plus','vue-flow','zod']) assert.equal(items.find(i=>i.id === id)?.scope,'primary',id);
-  await writeFile(path.join(repo,'package.json'), JSON.stringify({dependencies:{vue:'3.5.47'}}));
+  await writeFile(path.join(repo,'package.json'), JSON.stringify({dependencies:{vue:'3.5.47',xeno:'1.0.0'}}));
   const b = await run();
   assert.equal(b.sections.stack.data!.items.find(i=>i.id === 'vue')?.version,'3.5.47');
   assert.equal(b.claims.find(c=>c.id === vue.claimId)!.evidence[0].file,'package.json');
+  assert.equal(b.sections.stack.data!.items.find(i=>i.id === 'xeno')?.version,'1.0.0', '仍能识别旧包名');
 });

@@ -1,6 +1,7 @@
 import { lstat, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { options } from '../../app/engine/options.ts';
 import { gitText, runGit } from '../../app/repo/git.ts';
 import { isSensitivePath } from '../../app/repo/sensitive.ts';
 import type { SnapshotReader } from '../../app/repo/snapshot-reader.ts';
@@ -36,7 +37,7 @@ async function maskCopy(input: string) {
 
 // 本地浅克隆只取当前提交，既保留版本信息，又隔离未跟踪的个人材料和本地配置。
 export async function withXeno<T>(work: (input: string, temp: string, commit: string, masked: number) => Promise<T>) {
-  const source = await realpath('../xeno');
+  const source = await realpath(options().xeno);
   const commit = await gitText(['-C', source, 'rev-parse', 'HEAD']);
   const temp = await realpath(await mkdtemp(path.join(os.tmpdir(), 'xeno-review-')));
   try {

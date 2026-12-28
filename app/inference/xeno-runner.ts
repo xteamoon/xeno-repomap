@@ -1,5 +1,4 @@
-import type { AiRuntime, Step, LlmModelConfig } from 'xeno';
-import type { XenoApp } from 'xeno/types/app.ts';
+import type { AiAppLike, AiRuntime, Step, LlmModelConfig } from '@xteamoon/xeno';
 import { messagesFor } from '../analyzers/messages.ts';
 import { buildSnippets } from '../evidence/snippets.ts';
 import type { Inference, InferenceContext } from '../engine/jobs.ts';
@@ -14,7 +13,7 @@ import { TranslationJob, translationTask, type TranslationSource } from './trans
 type Model = NonNullable<Settings['model']>;
 type ModelConfig = { llm?: { default?: string; models?: Record<string, LlmModelConfig> } };
 
-export function modelInfo(app: XenoApp): Model | undefined {
+export function modelInfo(app: Pick<AiAppLike, 'config'>): Model | undefined {
   const llm = (app.config.ai as ModelConfig | undefined)?.llm;
   const entry = llm?.models?.[llm.default ?? ''];
   const key = entry?.apiKey?.trim();

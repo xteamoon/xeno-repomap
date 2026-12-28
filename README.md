@@ -1,32 +1,21 @@
 # Xeno RepoMap
 
-用自己的 [Xeno 框架](../xeno/README.md) 阅读一个代码仓库。输入本机项目路径或 GitHub 仓库根地址，查看技术栈、目录结构、系统架构、模块依赖、业务流程和启动指南。点开一条结论，可以回到分析时的文件和行号。
+用 [Xeno 框架](https://www.npmjs.com/package/@xteamoon/xeno) 阅读一个代码仓库。输入本机项目路径或 GitHub 仓库根地址，查看技术栈、目录结构、系统架构、模块依赖、业务流程和启动指南。点开一条结论，可以回到分析时的文件和行号。
 
-这是独立的 TypeScript 业务项目，通过 `file:../xeno` 使用同级框架。默认只在本机做静态分析，不需要模型、数据库和向量服务。
+这是独立的 TypeScript 业务项目。安装时由 npm 按锁文件获取 `@xteamoon/xeno@1.0.1`。默认只在本机做静态分析，不需要模型、数据库和向量服务。
 
 [学习路线](sdd/part1-repomap/learn.md) · [六个可运行实验](sdd/part1-repomap/lab.ts) · [验收与限制](sdd/part1-repomap/walkthrough.md) · [SDD](sdd/README.md) · [上游代码声明](third-party/README.md)
 
 ## 第一次启动
 
-准备 Git、Node.js 24 和 npm。实测也可使用 Node.js 22.15。两个目录需并排，框架基线为 `part3-agent` 分支的 `24dda4b`，需含 app.ai 和 LangGraph。
-
-```text
-projects/
-├── xeno/             Xeno 框架及自己的 node_modules
-└── xeno-repomap/     本项目
-```
-
-新环境在 projects 目录执行。已经准备好依赖时直接在本项目运行 `npm start` 即可。安装命令会重建相应项目的 node_modules。
+准备 Git、Node.js 24 和 npm。实测也可使用 Node.js 22.15。只需检出 RepoMap，在项目根目录执行以下命令。从本地链接迁移过来时也请重新安装一次依赖。
 
 ```sh
-cd xeno
-npm ci --ignore-scripts
-cd ../xeno-repomap
 npm ci --ignore-scripts
 npm start
 ```
 
-打开 [本机工作台](http://127.0.0.1:8093/)，选择「Xeno 框架」或「订单示例」，点「开始分析」。结束后进入「业务流程」，在 Xeno 报告中搜索 `/api/project/list`。点击 Service 看定义，再切换到 Controller 的调用行。命令行按 Ctrl+C 停止本机服务。
+打开 [本机工作台](http://127.0.0.1:8093/)，选择「订单示例」，点「开始分析」。结束后进入「业务流程」，搜索 `/api/orders`。点击 Service 看定义，再切换到 Controller 的调用行。命令行按 Ctrl+C 停止本机服务。
 
 ## 三种使用方式
 
@@ -34,7 +23,7 @@ npm start
 | --- | --- |
 | 打开工作台 | `npm start` 先构建 Vue 工作台，再启动 Xeno |
 | 使用已有构建 | `npm run serve` |
-| 静态分析一个本地项目 | `npm run analyze -- ../xeno` |
+| 静态分析本项目 | `npm run analyze -- .` |
 | 分析公共仓库并生成英文报告 | `npm run analyze -- https://github.com/fsiaonma/elpis-repomap.git --en` |
 | 让脚本获取任务编号及报告文件 | `npm run -s analyze -- ./fixtures/xeno-shop --json` |
 | 把任务导出为单文件 HTML | 构建后执行 `npm run export -- <分析编号> [输出.html]`。目标文件已存在时不会覆盖 |
@@ -45,7 +34,7 @@ CLI（command-line interface，命令行）可单独生成静态报告。网页�
 
 ### 配置与数据流向
 
-用自己的模型分析同级 Xeno 时，参见[自分析实验](sdd/part2-real-model/walkthrough.md)和[学习记录](sdd/part2-real-model/learn.md)。实验先在本机准备脱敏快照，分别提供配置检查、显式推断和离线复核入口。
+如果还想分析 Xeno 的源代码，可选用本地 Xeno 仓库。参见[自分析实验](sdd/part2-real-model/walkthrough.md)和[学习记录](sdd/part2-real-model/learn.md)。实验先在本机准备脱敏快照，分别提供配置检查、显式推断和离线复核入口。
 
 配置来自启动进程的环境。只有手动打开本次任务的「AI 分析」才会调用模型。若使用本机配置文件，可参考 [.env.example](.env.example)，在本项目创建未纳入版本管理的 `.env`，构建后执行下方命令。常规的 `npm start` 读取当前进程已导出的变量。
 
@@ -58,6 +47,7 @@ node --env-file=.env --experimental-strip-types server.ts
 | --- | --- |
 | `PORT` | 默认 8093，仅绑定 127.0.0.1 |
 | `REPOMAP_ROOTS` | 允许分析的本地根目录，默认是上级目录。在 macOS / Linux 用冒号分隔。可以缩小到一个项目 |
+| `REPOMAP_XENO_DIR` | 可选的 Xeno 源码分析目录，默认 `../xeno`。目录在允许范围内且存在 package.json 时显示「Xeno 框架」快捷入口。此项不改变运行时依赖 |
 | `REPOMAP_DATA_DIR` | 默认 `.xeno-repomap`。相对路径从项目根解析 |
 | `REPOMAP_GITHUB_TOKEN` | 可选的 GitHub 读取令牌。仅在克隆时通过 Git 子进程环境传入 |
 | `REPOMAP_API_KEY` | 未设置时关闭 AI。开启后相关代码片段、路径与说明可能发往所配置的模型 |

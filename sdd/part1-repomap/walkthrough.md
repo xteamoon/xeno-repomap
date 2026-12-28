@@ -4,11 +4,12 @@
 
 ## 先跑一次
 
-工作目录为 xeno-repomap。需要同级 xeno、两边的依赖和 Git。下面的测试与学习实验使用本机临时目录，不读取真实模型密钥或 GitHub 令牌。网络仓库验收单独进行。
+工作目录为 xeno-repomap。准备 Git、Node 和 npm 即可。浏览器测试用已安装的框架包制作临时样本。下面的测试与学习实验使用本机临时目录，不读取真实模型密钥或 GitHub 令牌。网络仓库验收单独进行。
 
 ```sh
 node --version
 git --version
+npm ci --ignore-scripts
 npm run check
 npm run test:browser
 npm run lab -- --html
@@ -17,6 +18,8 @@ npm run lab -- --html
 `npm run check` 包含 `tsc`、`vue-tsc`、Node 测试和 Vite 构建。浏览器测试另需本机 Chrome 或 Chromium，路径可通过 REPOMAP_CHROME 指定。最后一条命令会打印一个有模拟标识的离线文件路径。只看命令行输出时运行 `npm run lab`。
 
 ## 实测环境
+
+当前 npm 依赖的独立安装验收见 [T11](lessons/T11.md)。下表保留最初使用同级源码的测试记录。
 
 2026-12-26 UTC 在 macOS 验收。Git 2.49.0。Xeno 基线 `24dda4b4a299f130d6aa922f7c15e8f9ec2df679`，分支 part3-agent。RepoMap 可执行代码截至 `c928c1d`。后续提交补充文档与验收记录。依赖精确版本见 [package-lock.json](../../package-lock.json)。
 
@@ -38,7 +41,7 @@ npm run -s analyze -- ../xeno --json
 npm run -s analyze -- https://github.com/fsiaonma/elpis-repomap.git --json
 ```
 
-第二条需要网络。GitHub 输入读取默认分支最新提交，若上游变化，先比较 commit 和内容摘要再比较数量。两次静态分析均未启用外部模型，也未执行目标项目代码。CLI 的 JSON 输出包含本机任务路径，分享时请使用工作台的导出功能。
+第一条使用另行检出的 Xeno 源码作为分析样本，只有 RepoMap 时可改用 `npm run -s analyze -- . --json`。第二条需要网络。GitHub 输入读取默认分支最新提交，若上游变化，先比较 commit 和内容摘要再比较数量。两次静态分析均未启用外部模型，也未执行目标项目代码。CLI 的 JSON 输出包含本机任务路径，分享时请使用工作台的导出功能。
 
 | 指标 | Xeno 工作区 | [elpis-repomap 固定版本](https://github.com/fsiaonma/elpis-repomap/tree/142de0391bfda17ef0f7bddb530691fda84555cf) |
 | --- | --- | --- |
